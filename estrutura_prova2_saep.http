@@ -1,0 +1,6 @@
+@estrutura_prova2_saep_HostAddress = http://localhost:5243
+
+GET {{estrutura_prova2_saep_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

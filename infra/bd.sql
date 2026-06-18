@@ -24,6 +24,13 @@ IF OBJECT_ID('dbo.produto', 'U') IS NOT NULL
     DROP TABLE dbo.produto;
 GO
 
+-- Criar tabela usuario
+CREATE TABLE usuario (
+    id_usuario INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    nome NVARCHAR(50) NOT NULL,
+    tipoUsario NVARCHAR(20) NOT NULL
+);
+
 -- Criar tabela produto
 CREATE TABLE produto (
     id_produto INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
@@ -44,6 +51,15 @@ CREATE TABLE movimentacao (
     datetime_movimentacao DATETIME NOT NULL DEFAULT GETDATE(),
     CONSTRAINT chk_tipo CHECK (tipo IN ('ENTRADA', 'SAIDA')),
     CONSTRAINT fk_movimentacao_produto FOREIGN KEY (id_produto) REFERENCES produto(id_produto)
+);
+
+-- Criar tabela Logmovimentacao
+CREATE TABLE LogMovimentacao (
+    id_logMovimentacao  INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    quantidade INT NOT NULL,
+    id_movimentacao INT FOREIGN KEY (id_movimentacao) REFERENCES movimentacao(id_movimentacao),
+    id_Usuario INT FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
+    datetimeLog DATETIME NOT NULL DEFAULT GETDATE(),
 );
 
 -- Inserir dados iniciais

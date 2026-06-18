@@ -56,3 +56,11 @@ INSERT INTO movimentacao (tipo, quantidade, id_produto) VALUES
 ('ENTRADA', 50, 1),
 ('SAIDA', 10, 1),
 ('SAIDA', 5, 2);
+
+-- Adições extras (Não fazem parte do arquivo base)
+CREATE TABLE usuario (
+    id_usuario INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    nome NVARCHAR(100) NOT NULL UNIQUE,
+    email NVARCHAR(100) NOT NULL UNIQUE,
+    senha NVARCHAR(100) NOT NULL UNIQUE
+);

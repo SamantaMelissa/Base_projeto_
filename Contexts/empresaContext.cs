@@ -1,0 +1,95 @@
+﻿using System;
+using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
+using estrutura_prova2_saep.Domains;
+
+namespace estrutura_prova2_saep.Contexts;
+
+public partial class empresaContext : DbContext
+{
+    public empresaContext()
+    {
+    }
+
+    public empresaContext(DbContextOptions<empresaContext> options)
+        : base(options)
+    {
+    }
+
+    public virtual DbSet<movimentacao> movimentacao { get; set; }
+
+    public virtual DbSet<produto> produto { get; set; }
+
+    public virtual DbSet<tipoUsuario> tipoUsuario { get; set; }
+
+    public virtual DbSet<usuario> usuario { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
+        => optionsBuilder.UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=empresa;Trusted_Connection=True;TrustServerCertificate=True");
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<movimentacao>(entity =>
+        {
+            entity.HasKey(e => e.id_movimentacao).HasName("PK__moviment__A7C9B9D3A66A0E25");
+
+            entity.Property(e => e.datetime_movimentacao)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
+            entity.Property(e => e.tipo)
+                .HasMaxLength(10)
+                .IsUnicode(false);
+
+            entity.HasOne(d => d.id_produtoNavigation).WithMany(p => p.movimentacao)
+                .HasForeignKey(d => d.id_produto)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_movimentacao_produto");
+
+            entity.HasOne(d => d.id_usuarioNavigation).WithMany(p => p.movimentacao)
+                .HasForeignKey(d => d.id_usuario)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_usuario");
+        });
+
+        modelBuilder.Entity<produto>(entity =>
+        {
+            entity.HasKey(e => e.id_produto).HasName("PK__produto__BA38A6B83BDF801B");
+
+            entity.HasIndex(e => e.nome, "UQ__produto__6F71C0DC77DFE951").IsUnique();
+
+            entity.Property(e => e.data_cadastro).HasDefaultValueSql("(CONVERT([date],getdate()))");
+            entity.Property(e => e.nome)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.valor_unitario).HasColumnType("decimal(10, 2)");
+        });
+
+        modelBuilder.Entity<tipoUsuario>(entity =>
+        {
+            entity.HasKey(e => e.id_tipoUsuario).HasName("PK__tipoUsua__5F233A71E8C1C5BA");
+
+            entity.Property(e => e.nomeTipo)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<usuario>(entity =>
+        {
+            entity.HasKey(e => e.id_usuario).HasName("PK__usuario__4E3E04AD96E97519");
+
+            entity.Property(e => e.nome)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+
+            entity.HasOne(d => d.id_tipoUsuarioNavigation).WithMany(p => p.usuario)
+                .HasForeignKey(d => d.id_tipoUsuario)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_tipoUsuario");
+        });
+
+        OnModelCreatingPartial(modelBuilder);
+    }
+
+    partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+}

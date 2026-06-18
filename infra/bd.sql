@@ -37,7 +37,7 @@ CREATE TABLE produto (
 
 -- Criar tabela movimentacao
 CREATE TABLE movimentacao (
-    id_movimentacao INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    iod_mvimentacao INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
     tipo VARCHAR(10) NOT NULL,
     quantidade INT NOT NULL,
     id_produto INT NOT NULL,
@@ -56,3 +56,24 @@ INSERT INTO movimentacao (tipo, quantidade, id_produto) VALUES
 ('ENTRADA', 50, 1),
 ('SAIDA', 10, 1),
 ('SAIDA', 5, 2);
+
+
+CREATE TABLE tipoUsuario (
+    tipoUsuarioID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    nomeTipo VARCHAR(50) UNIQUE NOT NULL
+    );
+
+CREATE TABLE usuario (
+    usuarioID INT IDENTITY(1,1) NOT NULL PRIMARY KEY, 
+    nome VARCHAR(150) NOT NULL,
+    cpf VARCHAR(50) UNIQUE NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    senha VARBINARY(32) NOT NULL,
+    tipoUsuarioID INT NOT NULL,
+
+    CONSTRAINT fk_usuario_tipoUsuario 
+        FOREIGN KEY (tipoUsuarioID) REFERENCES tipoUsuario(tipoUsuarioID)
+);
+
+select * from usuario;
+

@@ -41,18 +41,35 @@ CREATE TABLE movimentacao (
     tipo VARCHAR(10) NOT NULL,
     quantidade INT NOT NULL,
     id_produto INT NOT NULL,
+    id_usuario INT NOT NULL,
     datetime_movimentacao DATETIME NOT NULL DEFAULT GETDATE(),
     CONSTRAINT chk_tipo CHECK (tipo IN ('ENTRADA', 'SAIDA')),
-    CONSTRAINT fk_movimentacao_produto FOREIGN KEY (id_produto) REFERENCES produto(id_produto)
+    CONSTRAINT fk_movimentacao_produto FOREIGN KEY (id_produto) REFERENCES produto(id_produto),
+    CONSTRAINT fk_usuario_id FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
 );
+
+CREATE TABLE usuario (
+    id_usuario INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    nome VARCHAR(50) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    senha VARCHAR(32) NOT NULL,
+    tipo_usuario VARCHAR(32)
+)
 
 -- Inserir dados iniciais
 INSERT INTO produto (nome, quantidade_estoque, valor_unitario, minimo_estoque, maximo_estoque) VALUES
 ('Amaciante de roupas', 100, 0.50, 20, 150),
-('Detergente', 25, 18.90, 10, 60),
+('Detergente', 25, 18.90, 10, 60 ),
 ('Sabao em po', 40, 22.50, 15, 70);
 
-INSERT INTO movimentacao (tipo, quantidade, id_produto) VALUES
-('ENTRADA', 50, 1),
-('SAIDA', 10, 1),
-('SAIDA', 5, 2);
+INSERT INTO movimentacao (tipo, quantidade, id_produto, id_usuario) VALUES
+('ENTRADA', 50, 1, 1),
+('SAIDA', 10, 1, 1),
+('SAIDA', 5, 2, 1);
+
+INSERT INTO usuario (nome, email, senha, tipo_usuario) VALUES
+('string', 'string', 'rapha123', 'operador'); 
+
+SELECT * FROM movimentacao
+SELECT * From produto
+SELECT * FROM usuario

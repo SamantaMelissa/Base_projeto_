@@ -1,3 +1,9 @@
+using estrutura_prova2_saep.Applications.Services;
+using estrutura_prova2_saep.Context;
+using estrutura_prova2_saep.Interfaces;
+using estrutura_prova2_saep.Repositories;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -19,11 +25,16 @@ builder.Services.AddCors(options =>
         });
 });
 
+builder.Services.AddDbContext<empresaContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+
+//Usuario
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+builder.Services.AddScoped<UsuarioService>();
 
 
-var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

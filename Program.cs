@@ -19,7 +19,7 @@ builder.Services.AddCors(options =>
         });
 });
 
-
+builder.Services.AddScoped<estrutura_prova2_saep.Applications.Services.UsuarioService>();
 
 var app = builder.Build();
 

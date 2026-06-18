@@ -15,6 +15,7 @@ GO
 USE empresa;
 GO
 
+
 -- Excluir tabelas se já existirem (a ordem importa por causa das chaves estrangeiras)
 IF OBJECT_ID('dbo.movimentacao', 'U') IS NOT NULL
     DROP TABLE dbo.movimentacao;
@@ -30,9 +31,22 @@ CREATE TABLE produto (
     nome VARCHAR(100) NOT NULL UNIQUE,
     quantidade_estoque INT NOT NULL,
     valor_unitario DECIMAL(10,2) NOT NULL,
-    data_cadastro DATE NOT NULL DEFAULT CAST(GETDATE() AS DATE),
+    data_cadastro DATETIME NOT NULL DEFAULT CAST(GETDATE() AS DATE),
     minimo_estoque INT NOT NULL,
     maximo_estoque INT NOT NULL
+);
+
+CREATE TABLE tipo_usuario(
+    id_tipo_usuario INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    tipo varchar(50)
+);
+
+CREATE TABLE usuario(
+    id_usuario INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    nome VARCHAR(50),
+    senha VARCHAR(50),
+    id_tipo_usuario int
+    CONSTRAINT fk_usuario_tipo_usuario FOREIGN KEY (id_tipo_usuario) REFERENCES tipo_usuario(id_tipo_usuario)
 );
 
 -- Criar tabela movimentacao
@@ -42,9 +56,12 @@ CREATE TABLE movimentacao (
     quantidade INT NOT NULL,
     id_produto INT NOT NULL,
     datetime_movimentacao DATETIME NOT NULL DEFAULT GETDATE(),
+    id_usuario int,
+    CONSTRAINT fk_movimentacao_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
     CONSTRAINT chk_tipo CHECK (tipo IN ('ENTRADA', 'SAIDA')),
     CONSTRAINT fk_movimentacao_produto FOREIGN KEY (id_produto) REFERENCES produto(id_produto)
 );
+
 
 -- Inserir dados iniciais
 INSERT INTO produto (nome, quantidade_estoque, valor_unitario, minimo_estoque, maximo_estoque) VALUES
@@ -56,3 +73,12 @@ INSERT INTO movimentacao (tipo, quantidade, id_produto) VALUES
 ('ENTRADA', 50, 1),
 ('SAIDA', 10, 1),
 ('SAIDA', 5, 2);
+
+INSERT INTO tipo_usuario(tipo) values
+('Operador de Almoxarifado'),
+('Administrador');
+
+
+INSERT INTO usuario(nome, senha, id_tipo_usuario) values
+('Vitor', '123', 2),
+('Raphael', '1234', 1);
